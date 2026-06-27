@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html ng-app="walletApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Digital Wallet</title>
+
+  <!-- AngularJS -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+  <!-- Bootstrap (optional for layout) -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+<style>
+  /* 🌌 Futuristic Dark Theme */
+  body {
+    background: radial-gradient(circle at 20% 20%, #0a0f1f, #020409 80%);
+    color: #e3f4ff;
+    font-family: "Poppins", sans-serif;
+    padding: 30px;
+    letter-spacing: 0.4px;
+  }
+
+  .container {
+    max-width: 950px;
+    margin: auto;
+  }
+
+  /* ✨ Headings */
+  h2 {
+    text-align: center;
+    color: #00e5ff;
+    font-weight: 700;
+    text-shadow: 0 0 15px rgba(0, 229, 255, 0.8);
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+
+  h4 {
+    font-weight: 600;
+    color: #00ffc3;
+    border-left: 4px solid #00e5ff;
+    padding-left: 10px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 8px rgba(0, 255, 195, 0.4);
+  }
+
+  /* 🪩 Cards */
+  .wallet, .transaction, .wallet-list, .transaction-list {
+    background: rgba(20, 25, 40, 0.9);
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+  }
+
+  .wallet:hover, .transaction:hover, .wallet-list:hover, .transaction-list:hover {
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.25);
+    transform: translateY(-3px);
+  }
+
+  /* 💡 Input Fields */
+  input, select {
+    background: #0f172a;
+    color: #e3f4ff;
+    border: 1px solid #00e5ff;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    margin-right: 10px;
+    transition: 0.3s ease;
+  }
+
+  input:focus, select:focus {
+    box-shadow: 0 0 12px #00e5ff;
+    outline: none;
+  }
+
+  /* 🔘 Buttons */
+  .btn {
+    border-radius: 10px;
+    font-weight: 500;
+    padding: 8px 16px;
+    color: #fff;
+    text-transform: uppercase;
+    transition: 0.3s ease;
+  }
+
+  .btn-success {
+    background: linear-gradient(90deg, #00ffc3, #00e5ff);
+    border: none;
+    box-shadow: 0 0 12px rgba(0, 255, 200, 0.3);
+  }
+
+  .btn-success:hover {
+    background: linear-gradient(90deg, #00e5ff, #00ffc3);
+    box-shadow: 0 0 18px rgba(0, 255, 200, 0.6);
+  }
+
+  .btn-primary {
+    background: linear-gradient(90deg, #0078ff, #6a00ff);
+    border: none;
+    box-shadow: 0 0 12px rgba(106, 0, 255, 0.4);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(90deg, #6a00ff, #0078ff);
+    box-shadow: 0 0 20px rgba(106, 0, 255, 0.6);
+  }
+
+  /* 📋 Lists */
+  .list-group-item {
+    background: rgba(255, 255, 255, 0.05);
+    color: #e3f4ff;
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 15px;
+    transition: 0.3s ease;
+  }
+
+  .list-group-item:hover {
+    background: rgba(0, 229, 255, 0.1);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+  }
+
+  /* 💰 Credit/Debit colors */
+  .text-success {
+    color: #00ffc3 !important;
+    font-weight: 600;
+    text-shadow: 0 0 8px rgba(0, 255, 195, 0.4);
+  }
+
+  .text-danger {
+    color: #ff5c5c !important;
+    font-weight: 600;
+    text-shadow: 0 0 8px rgba(255, 92, 92, 0.4);
+  }
+
+  /* 📊 Dashboard Cards */
+  .card {
+    border-radius: 14px;
+    background: linear-gradient(145deg, #0c1325, #1a2238);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.1);
+    transition: 0.3s ease;
+    border: 1px solid rgba(0, 255, 255, 0.15);
+  }
+
+  .card:hover {
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .card h4 {
+    color: #00e5ff;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* 🧮 Table Styling */
+  table {
+    background: rgba(20, 25, 40, 0.95);
+    color: #e3f4ff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 229, 255, 0.1);
+  }
+
+  table thead {
+    background: linear-gradient(90deg, #00e5ff, #00ffc3);
+    color: #000;
+    font-weight: 600;
+  }
+
+  table th, table td {
+    text-align: center;
+    padding: 12px 10px;
+  }
+
+  table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  table tbody tr:hover {
+    background: rgba(0, 229, 255, 0.08);
+  }
+
+  /* 💫 Animation */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .wallet, .transaction, .wallet-list, .transaction-list {
+    animation: fadeIn 0.6s ease-in;
+  }
+
+  /* 📱 Responsive */
+  @media (max-width: 600px) {
+    .form-inline {
+      display: block;
+    }
+
+    input, select, button {
+      display: block;
+      width: 100% !important;
+      margin: 10px 0;
+    }
+  }
+</style>
+
+</head>
+<body ng-controller="WalletController" class="bg-dark text-light">
+  <div class="container">
+
+    <h2 class="text-center text-info mb-4">💳 Digital Wallet Dashboard</h2>
+
+    <!-- Dashboard Section -->
+    <div class="row text-centAer mb-4">
+      <div class="col-sm-4">
+        <div class="card bg-primary text-white p-3 rounded-3 shadow">
+          <h4>Total Wallets</h4>
+          <h3>{{wallets.length}}</h3>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card bg-success text-white p-3 rounded-3 shadow">
+          <h4>Total Balance</h4>
+          <h3>{{getTotalBalance() | currency}}</h3>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card bg-warning text-dark p-3 rounded-3 shadow">
+          <h4>Total Transactions</h4>
+          <h3>{{transactions.length}}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wallet Creation -->
+    <div class="wallet mb-4">
+      <h4>Create Wallet</h4>
+      <div class="form-inline">
+        <input type="text" class="form-control" ng-model="newWallet.owner" placeholder="Owner Name">
+        <button class="btn btn-success" ng-click="createWallet()">Create</button>
+      </div>
+    </div>
+
+    <!-- Wallet List -->
+    <div class="wallet-list mb-4">
+      <h4>Wallets</h4>
+      <ul class="list-group">
+        <li class="list-group-item bg-secondary text-light" ng-repeat="wallet in wallets">
+          {{wallet.owner}} — 💰 {{wallet.balance | currency}}
+        </li>
+      </ul>
+    </div>
+
+    <!-- Add Transaction -->
+    <div class="transaction mb-4">
+      <h4>Add Transaction</h4>
+      <div class="form-inline">
+        <select class="form-control" 
+                ng-model="newTransaction.walletId" 
+                ng-options="w._id as w.owner for w in wallets">
+          <option value="">Select Wallet</option>
+        </select>
+
+        <select class="form-control" ng-model="newTransaction.type">
+          <option value="">Type</option>
+          <option value="credit">Credit</option>
+          <option value="debit">Debit</option>
+        </select>
+
+        <input type="number" class="form-control" ng-model="newTransaction.amount" placeholder="Amount">
+
+        <button class="btn btn-primary" ng-click="addTransaction()">Add</button>
+      </div>
+    </div>
+
+    <!-- Transaction Tracker Dashboard -->
+    <div class="transaction-list">
+      <h4>📊 Transaction Tracker</h4>
+      <table class="table table-dark table-hover table-bordered">
+        <thead>
+          <tr>
+            <th>Wallet Owner</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="t in transactions">
+            <td>{{getWalletOwner(t.walletId)}}</td>
+            <td>
+              <span ng-class="{'text-success': t.type=='credit', 'text-danger': t.type=='debit'}">
+                {{t.type | uppercase}}
+              </span>
+            </td>
+            <td>{{t.amount | currency}}</td>
+            <td>{{t.date | date:'short'}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    var app = angular.module('walletApp', []);
+
+    app.controller('WalletController', function($scope, $http) {
+      $scope.wallets = [];
+      $scope.transactions = [];
+      $scope.newWallet = {};
+      $scope.newTransaction = {};
+
+      // Load wallets
+      $scope.getWallets = function() {
+        $http.get('http://localhost:3000/api/wallet')
+          .then(function(res) {
+            $scope.wallets = res.data;
+          }, function(err) {
+            console.error("Failed to fetch wallets:", err);
+          });
+      };
+
+      // Create wallet
+      $scope.createWallet = function() {
+        if (!$scope.newWallet.owner) {
+          alert("Enter wallet owner's name");
+          return;
+        }
+
+        $http.post('http://localhost:3000/api/wallet', $scope.newWallet)
+          .then(function(res) {
+            $scope.wallets.push(res.data);
+            $scope.newWallet = {};
+          }, function(err) {
+            console.error("Failed to create wallet:", err);
+          });
+      };
+
+      // Get transactions
+      $scope.getTransactions = function() {
+        $http.get('http://localhost:3000/api/transactions')
+          .then(function(res) {
+            $scope.transactions = res.data;
+          }, function(err) {
+            console.error("Failed to fetch transactions:", err);
+          });
+      };
+
+      // Add transaction
+      $scope.addTransaction = function() {
+        const t = $scope.newTransaction;
+        if (!t.walletId || !t.type || !t.amount) {
+          alert("Please fill out all fields for the transaction.");
+          return;
+        }
+
+        $http.post('http://localhost:3000/api/transactions', t)
+          .then(function(res) {
+            $scope.transactions.push(res.data);
+            $scope.newTransaction = {};
+            $scope.getWallets();
+          }, function(err) {
+            alert(err.data.msg || "Transaction failed");
+          });
+      };
+
+      // Calculate total balance
+      $scope.getTotalBalance = function() {
+        return $scope.wallets.reduce((total, w) => total + w.balance, 0);
+      };
+
+      // Get wallet owner
+      $scope.getWalletOwner = function(walletId) {
+        var wallet = $scope.wallets.find(w => w._id === walletId);
+        return wallet ? wallet.owner : 'Unknown Wallet';
+      };
+
+      // Initialize
+      $scope.getWallets();
+      $scope.getTransactions();
+    });
+  </script>
+</body>
+</html>
